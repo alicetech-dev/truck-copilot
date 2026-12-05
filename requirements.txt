@@ -1,0 +1,4 @@
+httpx
+edge-tts
+numpy
+faster-whisper   # solo para escucha.py
