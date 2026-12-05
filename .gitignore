@@ -2,3 +2,4 @@ logs/
 __pycache__/
 plugin/sdk/
 plugin/*.dll
+.env

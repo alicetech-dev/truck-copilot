@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Copiloto de voz para ATS/ETS2 (acompañante divertida, NO inspectora).
-Telemetria UDP (:25560, plugin/copilot_telemetry.cpp) -> disparadores con enfriamiento por tema -> LLM (cualquier API compatible
-con OpenAI) -> voz edge-tts -> nivel de boca en :8841/level (para animar un avatar u overlay).
+Telemetria UDP (:25560, plugin/copilot_telemetry.cpp) -> disparadores con enfriamiento por tema -> LLM (Grok de xAI por defecto;
+o cualquier API compatible con OpenAI, p. ej. un llama.cpp local) -> voz edge-tts -> nivel de boca en :8841/level (para animar un avatar u overlay).
 Uso:  copiloto.py [--seco] [--simular] [--cooldown 40]
   --seco     no llama al LLM ni a la voz: solo imprime que diria y por que
   --simular  genera telemetria falsa (viaje de ejemplo) para probar sin el juego
-Variables: NOMBRE (def. Kuroki), VOZ (def. es-MX-DaliaNeural), LLM_URL (def. http://127.0.0.1:8080), LLM_KEY, LLM_MODEL,
+Variables: NOMBRE (def. Kuroki), VOZ (def. es-MX-DaliaNeural), XAI_API_KEY (Grok), LLM_URL (def. https://api.x.ai),
+           LLM_KEY (def. XAI_API_KEY), LLM_MODEL (def. grok-4.20-0309-non-reasoning con xAI),
            SILENCIO (segundos de silencio antes de un comentario random, def. 300), JA_PROB (frases en japonés, def. 0)
 """
 import argparse, asyncio, collections, json, logging, math, os, random, socket, subprocess, sys, tempfile, threading, time
@@ -19,9 +20,13 @@ ap.add_argument('--seco', action='store_true'); ap.add_argument('--simular', act
 ap.add_argument('--cooldown', type=float, default=75); ap.add_argument('--puerto', type=int, default=8841)
 A = ap.parse_args()
 
-LLM = os.environ.get('LLM_URL', 'http://127.0.0.1:8080').rstrip('/')
-LLM_KEY = os.environ.get('LLM_KEY', '')
-LLM_MODEL = os.environ.get('LLM_MODEL', '')
+# Cerebro: Grok (xAI) por defecto. Con LLM_URL apuntando a un servidor local (llama.cpp, LM Studio...) funciona sin nube.
+LLM = os.environ.get('LLM_URL', 'https://api.x.ai').rstrip('/')
+ES_XAI = 'api.x.ai' in LLM
+LLM_KEY = os.environ.get('LLM_KEY') or ((os.environ.get('XAI_API_KEY') or os.environ.get('GROK_API_KEY', '')) if ES_XAI else '')
+LLM_MODEL = os.environ.get('LLM_MODEL') or ('grok-4.20-0309-non-reasoning' if ES_XAI else '')
+if ES_XAI and not LLM_KEY and '--seco' not in sys.argv:
+    sys.exit('Falta XAI_API_KEY (ponla en .env) o usa LLM_URL=http://127.0.0.1:8080 para un modelo local.')
 NOMBRE = os.environ.get('NOMBRE', 'Kuroki')
 VOZ = os.environ.get('VOZ', 'es-MX-DaliaNeural')
 ALTURA = os.environ.get('ALTURA', '+30Hz')
