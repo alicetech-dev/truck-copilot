@@ -1,3 +1,5 @@
+<img src=".github/brand/header.svg" width="100%" alt="Truck Copilot: a voice co-driver for American / Euro Truck Simulator · a Blackrose Corporation product" />
+
 # Truck Copilot: a voice co-driver for American / Euro Truck Simulator
 
 **Built with Grok.** The copilot's personality, banter and replies run on **Grok through the xAI API** (`grok-4.20-0309-non-reasoning`,
@@ -43,4 +45,11 @@ cyber cat-girl drummer who speaks neutral Latin-American Spanish; edit `PERSONA`
 The SCS Telemetry SDK is not included: download it from SCS Software. Code comments are in Spanish.
 
 ---
-Made by [alicetech-dev](https://github.com/alicetech-dev).
+<div align="center">
+
+<img src=".github/brand/logo.svg" width="380" alt="Blackrose Corporation" />
+
+**A Blackrose Corporation product** · founded and led by **Blackrose**, founder &amp; CEO · [github.com/alicetech-dev](https://github.com/alicetech-dev)<br>
+<sub>Un producto de Blackrose Corporation · fundada y dirigida por Blackrose, fundadora y CEO</sub>
+
+</div>
